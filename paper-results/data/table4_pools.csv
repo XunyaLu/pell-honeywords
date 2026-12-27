@@ -1,0 +1,5 @@
+character_class,code,pools,distinct_segments,largest_length,largest_pool
+Lowercase,L,16,438119,6,119161
+Uppercase,U,16,18894,6,6260
+Digits,D,16,124221,6,75629
+Symbols,S,16,284,2,75

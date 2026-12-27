@@ -1,0 +1,3 @@
+scheme,mean_us,p50_us,p95_us,hashes_stored,salt_bytes,hash_bytes,checker_bytes,total_bytes
+Issued-PTH,1227.177,1233.800,1864.700,20,320,640,2,962
+Issued-PTH-Cap,685.801,758.000,1025.500,20,320,640,2,962

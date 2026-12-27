@@ -1,0 +1,5 @@
+/paper-results/** -text
+/README.md text eol=lf
+/SHA256SUMS.json text eol=lf
+*.zip binary
+*.pdf binary

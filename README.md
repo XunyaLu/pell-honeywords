@@ -1,66 +1,43 @@
-# Pell-based honeywords and probability capping
+# Pell-based honeywords · 蜜词生成与概率截顶
 
-Research artifacts accompanying *Pell-based honeyword generation with system-issued passwords and probability capping*. The work compares Issued-PTH with Issued-PTH-Cap and representative honeyword generators using RockYou-derived data.
+**Pell-based honeyword generation with system-issued passwords and probability capping**
 
-## Download research artifacts
+[Download the aggregate results / 下载汇总数据包](./pell-honeywords-results.zip) · [Data / 数据](./paper-results/data/) · [Figures / 图表](./paper-results/figures/) · [Guide / 使用说明](./paper-results/README.md) · [中文](#中文说明)
 
-[Download the complete reproducibility bundle](https://github.com/baqiluwangzhiwang/pell-honeywords/raw/refs/heads/main/pell-honeywords-reproducibility.zip). Extract it into a local directory and run the commands below from that directory. It contains the source code, results, figures, and corpus preparation instructions. The SHA256SUMS.json file in the archive lists the hashes of its contents.
+## English
 
-## Bundle layout
+This repository accompanies a study of nine honeyword generators. For the current manuscript, start with **[paper-results](./paper-results/)**. It contains aggregate counts, figure and table data, the manuscript figures, and two small scripts for checking the results and redrawing Figures 3–5. The scripts run offline without a password corpus.
 
-- `python/`: original main experiment, cleaning and plotting scripts.
-- `results/top1000000_v33/`: complete archived main-run aggregate CSVs, paper tables, and timing measurements.
-- `supplementary/`: supplementary candidate-ranking experiment code, aggregate results, and mathematical checks.
-- `cap_validation/`: independent Cap validation and calibration code and result tables.
-- `figures/published/`: six vector figure files used in the manuscript (five numbered figures).
-- `figures/source/`: editable source artwork; `pell/figures/` provides plotting inputs and Lucide artwork.
-- `data/`: corpus preparation instructions, SHA-256 and aggregate corpus statistics.
+### What changed with capping?
 
-## Setup and main experiment
+With 20 candidates, both issued schemes had top-1 identification rates close to the 5% random baseline under Feature-BEST. Their false-alarm rates differed substantially. The numbers below use the same 1,000 method-informed guesses per account, with an alarm on the first honeyword hit.
 
-Python 3.11 is the recorded main-run version. Install the dependencies with `python -m pip install -r requirements.txt`. For GPU training, use a PyTorch installation appropriate to your CUDA environment. See `results/top1000000_v33/environment_original.txt` for the archived environment report.
+| Generator / 生成方法 | Top-1 · Feature-BEST | False-positive probability / 误报概率 |
+|---|---:|---:|
+| Issued-PTH | 4.80% | 99.37% |
+| Issued-PTH-Cap | 5.53% | 14.67% |
 
-Prepare the data as described in the extracted `data/README.md`. From the repository root, use the archival command (a new run tag avoids overwriting archived CSVs):
+These are five-seed results with 600 test accounts per seed and generator. The comparison includes both support restriction and probability clipping. See [Table 7](./paper-results/data/table7_identification.csv) and [Table 8](./paper-results/data/table8_false_alarms.csv).
 
-```bash
-python python/pell_honeyword_rockyou_experiment_v4.py --top-n 1000000 --gen-corpus 200000 --deep-corpus 200000 --oracle scheme --res-tag reproduction
-```
+In a **separate validation** of Cap with 100,000 additional accounts, raising the threshold from one to three distinct hits reduced FPP from 14.572% to 0.0440% (44 false alarms). FNP under ranking by capped probability rose from 4.951% to 14.990%. See [Table 9](./paper-results/data/table9_validation.csv).
 
-The exact historical tag was `v33`. The raw experiment contains ten methods; the manuscript reports nine (excluding Issued-PTH-Filter). The original run includes a supplementary legacy Oracle score, which is excluded from the manuscript's reported nine attacker heatmaps. The five seeds are 11, 23, 47, 71, and 89; candidate-set sizes are 4, 10, 20, and 50. The split is 1200/300/600 accounts per seed, method and k. LSTM/CNN run only at k=20. The model uses empirical frequencies and gamma=1. ASCII 33–126 excludes space; the archived environment reports an older cleaned-row count. The exact current corpus is documented in data/corpus_manifest.json. PCFG/Markov train on the full top-million weighted pool; the historical environment file's shorthand is not a precise description. The neural background stage uses 200,000 passwords with randomly constructed labels. This is the recorded training procedure.
+### Check the results
 
-The main result CSV includes one row per attacker in each condition. FPP is repeated across attacker rows. Deduplicate by seed/method/k before aggregating FPP. An observed zero is a finite-sample estimate.
+From the repository root or the extracted ZIP, run `python paper-results/scripts/verify.py` with Python 3.11. See the [bilingual guide](./paper-results/README.md) for plotting instructions, units and study limitations.
 
-## Supplementary evaluation
+## 中文说明
 
-Using the exact local corpus, first regenerate the model cache by running the main script. Then:
+本文比较九种蜜词生成方法。当前稿件的数据、矢量图和核验脚本集中在 **[paper-results](./paper-results/)**。下载上方压缩包后，进入解压目录运行 `python paper-results/scripts/verify.py` 即可核对主要结果。重画图 3 至图 5 的步骤见[使用说明](./paper-results/README.md)。
 
-```bash
-python supplementary/代码/verify_probabilities.py
-python supplementary/代码/run_supplement.py
-python supplementary/代码/extend_issued_diagnostics.py
-python supplementary/代码/analyze_results.py
-```
+### 平坦性与误报风险
 
-Supplementary scripts use the original main sampling functions and stored candidate order; their local caches are generated from the corpus. The archived aggregate results are included. Use a separate checkout for fresh runs because these scripts write results in their own directories.
+每个账户有 20 个候选口令时，两个颁发方案在 Feature-BEST 下的首次识别成功率都接近 5% 的随机基线。在每个账户允许 1,000 次方法知情猜测、首次命中蜜词即告警的设置下，Cap 的误报概率比原方案低 84.70 个百分点。这个结果体现了限制支撑集和概率截顶的共同影响。主实验每种方法使用五个随机种子，每个种子有 600 个测试账户。
 
-Independent Cap validation (five new seeds, 20,000 accounts per seed):
+另一次验证使用 100,000 个新增账户。将告警阈值从 1 提高到 3 后，Cap 的误报概率从 14.572% 降至 0.0440%，共观察到 44 次误报。按截顶后口令概率排序时，漏报概率从 4.951% 升至 14.990%。主实验和独立验证的统计口径见[数据说明](./paper-results/README.md)。
 
-```bash
-python cap_validation/validate_human_holdout.py
-```
+## Scope and versions / 范围与版本
 
-The holdout metadata records the hash of an earlier main-script revision (42361d2c...). The current frozen source is the later v33 source (c146096d...). The archived validation output and protocol scripts are retained, but the earlier main-source revision was not recovered, so byte-for-byte reproduction of that holdout is unverified. The independent FNP is based on candidate-probability ranking. It is a distinct evaluation from the main experiment's Feature-BEST and Content-P-Diagnostic scores. At k=20, alpha=3, beta=1000, the independent Q-observed validation recorded 44 false alarms among 100,000 accounts.
-
-## Recreate plots from archived aggregate results
-
-```bash
-python python/plot_top12_heatmaps_20261103.py
-python pell/figures/experiments/compact_20261107/build_compact_figures.py
-python python/plot_alarm_threshold.py
-python python/plot_generation_cost.py
-python python/draw_pell_framework_protocols_20261103.py
-```
-
-The architecture figure was edited in Visio; the VSDX and exported PDF are provided. The framework script uses bundled Lucide assets with their upstream license. The plot-building scripts use the archived data and do not retrain attack models. Fonts may vary by operating system. The framework renderer defaults to Windows Times New Roman font files; on other systems set PELL_FONT_REGULAR and PELL_FONT_BOLD to corresponding TrueType files.
-
-The archived main and independent results are preserved as documented research evidence. The original experimental code and recorded raw CSVs are unchanged. The current plot builds and small mathematical checks were run on the archived aggregate results; full training and the large-sample validation were not rerun. Relocated helper scripts use project-relative paths. The paper's underlying probability and experimental settings have been retained.
+- The current package supports checks of reported statistics and plots. It excludes password strings, account-level records, model caches and research keys. Full account generation and model training are outside its scope.
+- 新数据包支持汇总结果核验及论文插图重绘。原始和清洗后的口令、账户记录、模型缓存及研究密钥均未纳入。完整的账户生成和模型训练不在本包范围内。
+- The earlier `pell-honeywords-reproducibility.zip` and root-level `requirements.txt` are historical files. Use `pell-honeywords-results.zip` and `paper-results/requirements.txt` for the current manuscript.
+- 旧版压缩包及根目录的依赖文件保留作历史记录。请按当前稿件的表号使用新版数据包，避免混用不同版本的图表。根目录的 [SHA256SUMS.json](./SHA256SUMS.json) 列出新版压缩包和本次发布文件的校验值。
